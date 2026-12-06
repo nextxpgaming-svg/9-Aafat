@@ -1,0 +1,6 @@
+{
+  "name": "9 Aafat",
+  "description": "Private gaming community and real-time communication platform for the 9 Aafat squad.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

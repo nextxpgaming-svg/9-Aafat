@@ -1,0 +1,273 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator membership document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID of the administrator" },
+        "grantedBy": { "type": "string", "description": "UID of the admin who granted permissions" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "SquadInvite": {
+      "title": "SquadInvite",
+      "description": "Invitation code allowing new users to apply for private 9 Aafat squad membership.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "description": "Unique invitation code matching document ID" },
+        "createdBy": { "type": "string", "description": "Admin UID who created the invite" },
+        "active": { "type": "boolean", "description": "Whether the invite code can currently be used" },
+        "maxUses": { "type": "integer", "description": "Maximum allowed redemptions" },
+        "usesCount": { "type": "integer", "description": "Number of times redeemed" },
+        "note": { "type": "string", "description": "Optional admin label for the invite" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["code", "createdBy", "active", "maxUses", "usesCount", "createdAt", "updatedAt"]
+    },
+    "SquadMember": {
+      "title": "SquadMember",
+      "description": "Squad member profile, presence, gaming status, and approval state without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "username": { "type": "string", "description": "Unique squad handle" },
+        "displayName": { "type": "string", "description": "Display name" },
+        "avatarUrl": { "type": "string", "description": "Profile picture URL" },
+        "bio": { "type": "string", "description": "Custom squad bio" },
+        "role": { "type": "string", "enum": ["ADMIN", "MEMBER"] },
+        "membershipStatus": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED", "REMOVED"] },
+        "onlineStatus": { "type": "string", "enum": ["ONLINE", "GAMING", "AWAY", "OFFLINE"] },
+        "currentGame": { "type": "string", "description": "Manually selected current game" },
+        "currentActivity": { "type": "string", "description": "Custom status activity text" },
+        "inviteCodeUsed": { "type": "string", "description": "Invite code redeemed during registration" },
+        "lastActiveAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["uid", "username", "displayName", "role", "membershipStatus", "onlineStatus", "lastActiveAt", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Strictly isolated PII document for an individual user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "email": { "type": "string", "description": "User email address" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "SquadNotification": {
+      "title": "SquadNotification",
+      "description": "Per-user real-time notification item.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string" },
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "type": { "type": "string", "enum": ["PARTY_INVITE", "CALL_INVITE", "MEMBER_APPROVED", "ANNOUNCEMENT", "MESSAGE", "SYSTEM"] },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "targetId": { "type": "string" },
+        "seen": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "senderUid", "senderName", "type", "title", "body", "seen", "createdAt"]
+    },
+    "SquadAnnouncement": {
+      "title": "SquadAnnouncement",
+      "description": "Admin-managed pinned announcement displayed on the Dashboard.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "title", "body", "pinned", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time message in the main 9 Aafat group chat.",
+      "type": "object",
+      "properties": {
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderAvatarUrl": { "type": "string" },
+        "text": { "type": "string" },
+        "attachmentName": { "type": "string" },
+        "attachmentType": { "type": "string", "enum": ["IMAGE", "VIDEO", "FILE"] },
+        "replyToId": { "type": "string" },
+        "replyToSender": { "type": "string" },
+        "replyToPreview": { "type": "string" },
+        "pinned": { "type": "boolean" },
+        "edited": { "type": "boolean" },
+        "reactions": { "type": "object" },
+        "readByUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderUid", "senderName", "text", "pinned", "edited", "reactions", "readByUids", "createdAt", "updatedAt"]
+    },
+    "ChatChannelMeta": {
+      "title": "ChatChannelMeta",
+      "description": "Channel metadata including live typing indicator.",
+      "type": "object",
+      "properties": {
+        "channelId": { "type": "string" },
+        "typingUid": { "type": "string" },
+        "typingName": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["channelId", "updatedAt"]
+    },
+    "DmThread": {
+      "title": "DmThread",
+      "description": "Private 1:1 conversation thread between two approved squad members.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "participantNames": { "type": "object" },
+        "lastMessageText": { "type": "string" },
+        "lastMessageSenderUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "participantNames", "lastMessageText", "lastMessageSenderUid", "createdAt", "updatedAt"]
+    },
+    "DmMessage": {
+      "title": "DmMessage",
+      "description": "Message within a private 1:1 thread with denormalized participantUids.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "text": { "type": "string" },
+        "replyToId": { "type": "string" },
+        "replyToPreview": { "type": "string" },
+        "edited": { "type": "boolean" },
+        "reactions": { "type": "object" },
+        "readByUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "senderUid", "senderName", "text", "edited", "reactions", "readByUids", "createdAt", "updatedAt"]
+    },
+    "VoiceRoom": {
+      "title": "VoiceRoom",
+      "description": "Real-time voice/video room signaling and active participant state.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "roomType": { "type": "string", "enum": ["VOICE", "VIDEO", "PARTY"] },
+        "hostUid": { "type": "string" },
+        "hostName": { "type": "string" },
+        "linkedPartyId": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "mutedUids": { "type": "array" },
+        "cameraOnUids": { "type": "array" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "roomType", "hostUid", "hostName", "participantUids", "mutedUids", "cameraOnUids", "active", "createdAt", "updatedAt"]
+    },
+    "GamingParty": {
+      "title": "GamingParty",
+      "description": "Gaming Hub squad party with ready states and linked voice room.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "game": { "type": "string", "enum": ["Minecraft", "GTA V", "BGMI", "Free Fire", "Other Games"] },
+        "leaderUid": { "type": "string" },
+        "leaderName": { "type": "string" },
+        "maxPlayers": { "type": "integer" },
+        "memberUids": { "type": "array" },
+        "readyUids": { "type": "array" },
+        "status": { "type": "string", "enum": ["OPEN", "IN_GAME", "CLOSED"] },
+        "voiceRoomId": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "game", "leaderUid", "leaderName", "maxPlayers", "memberUids", "readyUids", "status", "createdAt", "updatedAt"]
+    },
+    "GamingSession": {
+      "title": "GamingSession",
+      "description": "Scheduled upcoming gaming session displayed on the main dashboard.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "game": { "type": "string", "enum": ["Minecraft", "GTA V", "BGMI", "Free Fire", "Other Games"] },
+        "hostUid": { "type": "string" },
+        "hostName": { "type": "string" },
+        "scheduledLabel": { "type": "string" },
+        "rsvpUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "game", "hostUid", "hostName", "scheduledLabel", "rsvpUids", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authoritative admin role documents."
+    },
+    "/invites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/SquadInvite" },
+      "description": "Invitation codes required for private squad registration."
+    },
+    "/members/{userId}": {
+      "schema": { "$ref": "#/entities/SquadMember" },
+      "description": "Squad member profiles, presence, and approval statuses."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Strictly isolated PII documents."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/SquadNotification" },
+      "description": "Per-user real-time notifications."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/SquadAnnouncement" },
+      "description": "Squad announcements posted by admins."
+    },
+    "/group_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Main 9 Aafat group chat messages."
+    },
+    "/chat_meta/{channelId}": {
+      "schema": { "$ref": "#/entities/ChatChannelMeta" },
+      "description": "Live chat channel metadata such as typing status."
+    },
+    "/dm_threads/{threadId}": {
+      "schema": { "$ref": "#/entities/DmThread" },
+      "description": "Private 1:1 DM conversation metadata."
+    },
+    "/dm_threads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DmMessage" },
+      "description": "Private 1:1 DM messages."
+    },
+    "/voice_rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/VoiceRoom" },
+      "description": "Voice and video room signaling state."
+    },
+    "/gaming_parties/{partyId}": {
+      "schema": { "$ref": "#/entities/GamingParty" },
+      "description": "Gaming Hub squad parties."
+    },
+    "/gaming_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/GamingSession" },
+      "description": "Upcoming scheduled gaming sessions."
+    }
+  }
+}
